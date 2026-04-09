@@ -1,0 +1,69 @@
+seed: 42
+
+data:
+  dataset_name: "kmader/skin-cancer-mnist-ham10000"
+  raw_dir: "data/raw"
+  image_size: 380
+  # Lesion-ID-stratified split ratios
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  num_workers: 4
+  pin_memory: true
+
+model:
+  backbone: "efficientnet_b4"
+  use_vit: false
+  vit_model: "vit_small_patch16_224"
+  pretrained: true
+  num_classes: 7
+  dropout: 0.3
+
+training:
+  batch_size: 32
+  epochs: 60
+  lr: 3.0e-4
+  lr_backbone_factor: 0.1
+  weight_decay: 1.0e-4
+  scheduler: "cosine"
+  warmup_epochs: 5
+  early_stopping_patience: 15
+  monitor_metric: "balanced_acc"
+
+loss:
+  w1: 1.0
+  w2: 0.5
+  focal_gamma: 1.0
+  label_smoothing: 0.1
+  w1w2_grid:
+    - [1.0, 0.3]
+    - [1.0, 0.5]
+    - [1.0, 1.0]
+    - [0.7, 1.0]
+
+cv:
+  n_folds: 5
+
+uncertainty:
+  method: "deep_ensemble"
+  n_models: 5
+
+gradcam:
+  target_layer: "efficientnet.conv_head"
+  num_samples: 10
+
+paths:
+  checkpoint_dir: "outputs/checkpoints"
+  figures_dir: "outputs/figures"
+  logs_dir: "outputs/logs"
+
+class_names:
+  - "akiec"
+  - "bcc"
+  - "bkl"
+  - "df"
+  - "mel"
+  - "nv"
+  - "vasc"
+
+melanoma_class_idx: 4
